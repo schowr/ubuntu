@@ -1,0 +1,2 @@
+# ubuntu
+cloud-init
