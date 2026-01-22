@@ -1,0 +1,39 @@
+#cloud-config
+autoinstall:
+  version: 1
+  identity:
+    hostname: MonPC
+    username: localadmin
+    password: ""  # "choise your password"
+  locale: fr_FR.UTF-8 #Display Language
+  keyboard:
+    layout: fr
+  timezone: Europe/Paris #Time zone
+
+  storage:
+    layout:
+      name: lvm
+      password:
+    grub:
+      reinstall: true
+    swap:
+      size: 0
+  ssh:
+    install-server: true
+  package_reboot_if_required: true
+  package_update: true
+  package_upgrade: true
+  packages:
+    - libreoffice
+    - gpg
+    - lvm2
+    - cryptsetup
+    - cryptsetup-initramfs
+    - python3-pip
+    - python3
+    - wget
+    - curl
+
+  late-commands:
+    # Mise à jour des paquets
+    - curtin in-target -- apt update
