@@ -1,0 +1,104 @@
+#cloud-config
+autoinstall:
+  version: 1
+  interactive-sections:
+    - identity
+  identity:
+    hostname: mypc #choisir un nom d'hôte
+    username: user1 #choisir un nom d'utilisateur
+    password: "$toto"  # "define your password"
+  locale: fr_FR.UTF-8
+  keyboard:
+    layout: fr
+  timezone: Europe/Paris
+
+  storage:
+    layout:
+      name: lvm
+      password: "your LVM password"
+    grub:
+      reinstall: true
+    swap:
+      size: 0
+  ssh:
+    install-server: true
+  package_reboot_if_required: true
+  package_update: true
+  package_upgrade: true
+  packages:
+    - nextcloud-desktop
+    - libreoffice
+    - thunderbird-locale-fr
+    - gpg
+    - lvm2
+    - cryptsetup
+    - cryptsetup-initramfs
+    - python3-pip
+    - python3
+    - wget
+    - curl
+    - git-all
+    - snap
+    
+  snaps:
+     # Installation de thunderbird  
+    - name: thunderbird
+      channel: stable
+      classic: false
+   
+    # Installation Signal
+    - name: signal-desktop
+      channel: stable
+      classic: false
+
+    # Installation Microsoft Teams
+    - name: teams-for-linux
+      channel: stable
+      classic: false
+   
+    # Installation KeePassXc
+    - name: keepassxc
+      channel: stable
+      classic: false
+    
+    # Installation PDF Arranger
+    - name: pdfarranger
+      channel: stable
+      classic: false
+
+  late-commands:
+    # Mise à jour des paquets
+    - curtin in-target -- apt update
+    
+    # Installation de Zoom
+    - >
+      curtin in-target -- bash -c "
+      wget -O /tmp/zoom.deb https://zoom.us/client/latest/zoom_amd64.deb &&
+      apt install -y /tmp/zoom.deb || apt -f install -y
+      "
+    # Installation de NoMachine
+    - >
+      curtin in-target -- bash -c "
+      wget -O /tmp/nomachine.deb https://web9001.nomachine.com/download/9.2/Linux/nomachine_9.2.18_3_i386.deb &&
+      apt install -y /tmp/nomachine.deb || apt -f install -y
+      "
+    # Installation Glpi-Agent
+    - >
+      curtin in-target -- bash -c "
+      wget -O /tmp/glpi-agent.deb https://github.com/glpi-project/glpi-agent/releases/download/1.15/glpi-agent_1.15-1_all.deb &&
+      apt install -y /tmp/glpi-agent.deb || apt -f install -y
+      "   
+    - >
+      curtin in-target -- bash -c "
+      echo 'server = https://yourglpiserver'  >> /etc/glpi-agent/agent.cfg
+      "
+    # Install Git
+    - >
+      curtin in-target -- bash -c "
+      apt install git-all && apt update
+      "
+    # Install libreoffice language pack Français
+    - >
+      curtin in-target -- bash -c "
+      apt install libreoffice-l10n-fr
+      "
